@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YARTZ: Outbreak Cabin — Retro-Modern 3D Survival</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+
+</head>
+<body>
+    <!-- Low-Res Retro WebGL Viewport -->
+    <div id="canvas-container" class="fixed inset-0 z-0"></div>
+
+    <!-- Subtle Retro Scanline + Camera Visual FX Layers -->
+    <div class="retro-crt-mesh"></div>
+    <div id="inhale-haze"></div>
+    <div id="panic-vignette"></div>
+    <div id="hit-flash"></div>
+    <div id="chromatic-overlay"></div>
+    <div id="speed-lines"></div>
+    <div id="crosshair" class="hidden"></div>
+
+    <!-- ===================================================================== -->
+    <!-- 1. MINIMALIST PS5 HOME MENU                                           -->
+    <!-- ===================================================================== -->
+    <div id="ps5-home" class="fixed inset-0 z-50 flex flex-col justify-between p-6 md:p-10 bg-gradient-to-t from-black/95 via-black/55 to-black/80 overflow-y-auto">
+        <!-- Top PS5 Status Bar -->
+        <div class="flex items-center justify-between w-full max-w-6xl mx-auto">
+            <div class="flex items-center gap-6">
+                <span class="text-sm font-semibold tracking-wider text-white">Games</span>
+                <span class="text-sm font-medium text-zinc-500">Media</span>
+            </div>
+            <div class="flex items-center gap-3 text-xs font-mono-tech text-zinc-300">
+                <span id="home-res-badge" class="px-2.5 py-1 rounded-full bg-amber-400/15 border border-amber-400/40 text-amber-300">360×202 RETRO</span>
+                <span class="px-2.5 py-1 rounded-full bg-white/10 border border-white/15">Survivor_01</span>
+                <span id="ps5-clock">11:58 PM</span>
+            </div>
+        </div>
+
+        <!-- Center Game Tiles & Hero Info -->
+        <div class="w-full max-w-6xl mx-auto my-auto py-4 space-y-6">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-3xl">
+                <button id="tile-story-day" type="button" class="ps5-tile active-tile rounded-2xl p-4 text-left cursor-pointer">
+                    <div class="text-[10px] font-mono-tech uppercase tracking-widest text-zinc-400">Recommended • 3-Night Arc</div>
+                    <div class="text-base font-display font-bold text-white mt-1">Outbreak Cabin</div>
+                    <div class="text-xs text-zinc-400 mt-1">Story Intro → Fish, Cook, Farm & Press Carts → Survive Nights 1–3</div>
+                </button>
+                <button id="tile-quick-day" type="button" class="ps5-tile rounded-2xl p-4 text-left cursor-pointer">
+                    <div class="text-[10px] font-mono-tech uppercase tracking-widest text-zinc-400">Skip Intro</div>
+                    <div class="text-base font-display font-bold text-white mt-1">Quick Start Day 1</div>
+                    <div class="text-xs text-zinc-400 mt-1">Fish the pond, pan-fry trout, tend herbs & press carts</div>
+                </button>
+                <button id="tile-night1" type="button" class="ps5-tile rounded-2xl p-4 text-left cursor-pointer">
+                    <div class="text-[10px] font-mono-tech uppercase tracking-widest text-zinc-400">Survival Challenge</div>
+                    <div class="text-base font-display font-bold text-white mt-1">Jump to Night 1</div>
+                    <div class="text-xs text-zinc-400 mt-1">Immediate night shift with front-assaulting creatures</div>
+                </button>
+            </div>
+
+            <div class="max-w-xl space-y-4">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-mono-tech text-zinc-300">
+                    <span>PS1/PS2 LOW-RES BUFFER</span>
+                    <span>•</span>
+                    <span>FISHING, SKILLET COOKING & 3-NIGHT SURVIVAL</span>
+                </div>
+                <h1 class="text-4xl md:text-5xl font-display font-bold tracking-tight text-white">
+                    YARTZ: Outbreak Cabin
+                </h1>
+                <p id="ps5-mode-desc" class="text-sm text-zinc-300 leading-relaxed">
+                    Rendered in crispy low-resolution retro pixels with modern dynamic shadows and volumetric lighting. Experience the VHS outbreak log, catch trout at the mountain pond, fry rations over the hearth embers, tend your herb farm, and press 4 specialized 510 strains to survive all 3 nights!
+                </p>
+                <div class="flex flex-wrap items-center gap-3 pt-1">
+                    <button id="btn-ps5-play" type="button" class="px-8 py-3.5 rounded-full bg-white text-black font-display font-bold text-sm tracking-wide hover:bg-zinc-200 transition cursor-pointer shadow-lg">
+                        Play
+                    </button>
+                    <button id="btn-ps5-skip" type="button" class="ps5-btn px-6 py-3.5 rounded-full text-sm font-semibold text-white cursor-pointer">
+                        Quick Start (Skip Story)
+                    </button>
+                </div>
+
+                <!-- Custom User Music Loader Bar on PS5 Home -->
+                <div class="ps5-glass rounded-2xl p-3.5 mt-3 flex flex-wrap items-center justify-between gap-3 border border-white/15">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-9 h-9 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center text-base shrink-0">🎧</div>
+                        <div class="min-w-0">
+                            <div class="text-[10px] font-mono-tech uppercase tracking-widest text-zinc-400">Personal Walkman Deck</div>
+                            <div id="home-music-status" class="text-xs font-display font-semibold text-white truncate">
+                                Default OST Active — Drop audio files or click Load Music
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button id="btn-home-load-music" type="button" class="ps5-btn px-4 py-2 rounded-xl text-xs font-display font-bold text-white cursor-pointer">
+                            + Load Music Files
+                        </button>
+                        <button id="btn-home-music-toggle" type="button" class="hidden ps5-btn px-3 py-2 rounded-xl text-xs font-mono-tech text-amber-300 cursor-pointer">
+                            ⏸ Pause
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Startup Status & Controls Bar -->
+        <div class="w-full max-w-6xl mx-auto pt-4 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] font-mono-tech text-zinc-400">
+            <div>BLACKRIDGE RETRO-MODERN SURVIVAL SIM • [TAB] FOR PIXEL RESOLUTION</div>
+            <div>[WASD] MOVE • [ARROWS] LOOK • [SHIFT] LOCK-ON • [HOLD LMB] SMOKE • [R] O-RING • [E] INTERACT • [F] EAT • [G] PACK</div>
+        </div>
+    </div>
+
+    <!-- Hidden File Input & Drag-and-Drop Overlay for User Music -->
+    <input id="music-file-input" type="file" accept="audio/*,.mp3,.wav,.ogg,.m4a,.flac" multiple class="hidden">
+    <div id="music-drop-overlay" class="hidden fixed inset-0 z-[60] bg-black/80 backdrop-blur-md border-4 border-dashed border-amber-400/80 flex flex-col items-center justify-center text-center p-6 pointer-events-none">
+        <div class="text-4xl mb-3">🎧</div>
+        <div class="text-2xl font-display font-bold text-white">Drop Your Audio Files Anywhere</div>
+        <div class="text-xs font-mono-tech text-amber-300 mt-1">Supports MP3, WAV, OGG, M4A, FLAC — Added straight to your Walkman Queue</div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 2. "FEARS TO FATHOM" VHS STORY INTRO OVERLAY                          -->
+    <!-- ===================================================================== -->
+    <div id="story-overlay" class="hidden fixed inset-0 z-50 flex flex-col justify-between p-6 md:p-10 pointer-events-none vhs-scanlines bg-black/35">
+        <div class="flex items-center justify-between pointer-events-auto">
+            <div class="font-mono-tech text-xs md:text-sm text-zinc-200 bg-black/70 px-3.5 py-2 rounded-lg border border-white/15">
+                <span class="inline-block w-2 h-2 rounded-full bg-red-500 animate-pulse mr-2"></span>
+                <span id="story-timestamp">DEC 07, 2026 • 04:12 PM — BLACKRIDGE CABIN</span>
+            </div>
+            <button id="btn-skip-story" type="button" class="ps5-btn px-4 py-2 rounded-xl text-xs font-mono-tech text-white cursor-pointer">
+                Skip Intro [Space]
+            </button>
+        </div>
+
+        <div class="max-w-2xl mx-auto mb-8 text-center">
+            <div id="story-caption" class="font-mono-tech text-sm md:text-base text-zinc-100 bg-black/80 px-6 py-4 rounded-2xl border border-white/15 shadow-2xl">
+                "The emergency broadcast cut out an hour ago. Roads down the mountain are blocked..."
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 3. IN-GAME HUD                                                        -->
+    <!-- ===================================================================== -->
+    <div id="game-hud" class="hidden fixed inset-0 z-30 pointer-events-none flex flex-col justify-between p-4 md:p-6">
+        <!-- Top Row: Phase Timer, Objective & Night Transition -->
+        <div class="flex flex-wrap items-start justify-between gap-3">
+            <div class="flex flex-col gap-2">
+                <div class="ps5-glass rounded-2xl px-4 py-3 flex items-center gap-4">
+                    <div>
+                        <div id="hud-phase-label" class="text-[10px] font-mono-tech uppercase tracking-widest text-zinc-400">DAY 1 • UNTIMED PREP</div>
+                        <div id="hud-timer" class="text-xl font-display font-bold text-white">NO LIMIT</div>
+                    </div>
+                    <div class="h-8 w-px bg-white/15"></div>
+                    <div class="text-xs font-mono-tech text-zinc-300 space-y-0.5">
+                        <div>Carts Pressed: <span id="hud-crafted" class="text-white font-bold">0</span></div>
+                        <div>Zombies Calmed: <span id="hud-pacified" class="text-white font-bold">0</span></div>
+                    </div>
+                </div>
+
+                <!-- Mini Walkman Now-Playing Pill (Appears when user loads music) -->
+                <div id="hud-music-pill" class="hidden pointer-events-auto ps5-glass rounded-2xl px-3.5 py-2 flex items-center justify-between gap-3 max-w-xs border border-white/15">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <span id="hud-music-icon" class="text-xs text-amber-300 shrink-0">🎧</span>
+                        <div class="min-w-0">
+                            <div id="hud-music-title" class="text-[11px] font-display font-bold text-white truncate">Track Name</div>
+                            <div class="text-[9px] font-mono-tech text-zinc-400">[M] Play/Pause • [ / ] Skip</div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                        <button id="btn-hud-music-prev" type="button" class="ps5-btn px-2 py-1 rounded-lg text-[10px] font-mono-tech text-white cursor-pointer" title="Previous Track ([)">⏮</button>
+                        <button id="btn-hud-music-toggle" type="button" class="ps5-btn px-2 py-1 rounded-lg text-[10px] font-mono-tech text-amber-300 cursor-pointer" title="Play/Pause (M)">⏸</button>
+                        <button id="btn-hud-music-next" type="button" class="ps5-btn px-2 py-1 rounded-lg text-[10px] font-mono-tech text-white cursor-pointer" title="Next Track (])">⏭</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="ps5-glass rounded-2xl px-4 py-3 max-w-lg">
+                <div id="hud-objective" class="text-xs font-semibold text-zinc-100">
+                    Day 1 Prep: Farm herbs, catch & fry trout at the pond/hearth for Night 1 rations, and press carts.
+                </div>
+                <div class="flex flex-wrap items-center gap-3 mt-2 text-[11px] font-mono-tech text-zinc-300">
+                    <span>🌿 Herbs: <strong id="hud-herbs" class="text-emerald-400">0</strong>/3</span>
+                    <span>🧪 Shells: <strong id="hud-shells" class="text-amber-300">0</strong>/2</span>
+                    <span>⚙️ Coils: <strong id="hud-coils" class="text-sky-300">0</strong>/2</span>
+                    <span>🐟 Raw: <strong id="hud-raw-fish" class="text-cyan-300">0</strong></span>
+                    <span>🍖 Cooked: <strong id="hud-cooked-fish" class="text-orange-300">1</strong></span>
+                    <span>💧 Farm: <strong id="hud-farm-water" class="text-cyan-300">100%</strong></span>
+                    <span>🎒 Stash: <strong id="hud-stash-count" class="text-white">1</strong>/6</span>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 pointer-events-auto">
+                <button id="btn-hud-night1" type="button" class="ps5-btn px-4 py-2.5 rounded-2xl text-xs font-display font-bold text-white cursor-pointer">
+                    Start Night 1 [N] →
+                </button>
+                <button id="btn-hud-cc" type="button" class="ps5-btn px-3.5 py-2.5 rounded-2xl text-xs font-mono-tech text-white cursor-pointer">
+                    Menu [Tab]
+                </button>
+            </div>
+        </div>
+
+        <!-- Center Interaction Prompt & Toast Popup -->
+        <div class="flex flex-col items-center justify-center gap-2 my-auto">
+            <div id="popup-toast" class="hidden px-4 py-2 rounded-full bg-black/85 border border-white/20 text-xs font-mono-tech text-amber-300 shadow-lg"></div>
+            <div id="interact-prompt" class="hidden px-4 py-2 rounded-xl bg-black/85 border border-white/25 text-xs font-display font-semibold text-white shadow-xl">
+                Press [E] to Interact
+            </div>
+
+            <!-- Interactive Fishing Cast & Tension Reeling HUD -->
+            <div id="fishing-minigame-hud" class="hidden ps5-glass rounded-2xl px-5 py-3.5 w-72 space-y-2.5 border border-cyan-400/40 shadow-2xl">
+                <div class="flex items-center justify-between text-xs">
+                    <span id="fish-hud-title" class="font-display font-bold text-cyan-300">🎣 CHARGING CAST...</span>
+                    <span id="fish-hud-pct" class="font-mono-tech text-white">0%</span>
+                </div>
+
+                <!-- Charge Bar (Shown while holding [E] to cast) -->
+                <div id="fish-charge-wrap" class="w-full h-3 rounded-full bg-white/10 overflow-hidden p-0.5">
+                    <div id="fish-charge-bar" class="h-full rounded-full bg-gradient-to-r from-sky-400 to-amber-300 transition-all duration-75" style="width: 0%;"></div>
+                </div>
+
+                <!-- Tension Track (Shown while reeling in a hooked fish) -->
+                <div id="fish-reel-wrap" class="hidden space-y-2">
+                    <div class="relative w-full h-6 rounded-xl bg-black/70 border border-white/15 overflow-hidden">
+                        <div id="fish-catch-zone" class="absolute top-0 bottom-0 rounded-lg bg-emerald-400/35 border-2 border-emerald-400 transition-colors duration-100" style="left: 20%; width: 28%;"></div>
+                        <div id="fish-target-marker" class="absolute top-0.5 bottom-0.5 w-5 flex items-center justify-center text-xs -translate-x-1/2" style="left: 35%;">🐟</div>
+                    </div>
+                    <div class="w-full h-2 rounded-full bg-white/10 overflow-hidden">
+                        <div id="fish-progress-bar" class="h-full bg-cyan-400 transition-all duration-75" style="width: 30%;"></div>
+                    </div>
+                </div>
+
+                <div id="fish-hud-hint" class="text-[10px] font-mono-tech text-zinc-300 text-center">
+                    Release [E] to Cast Line!
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Row: Active Cart Oil, Smoke-Charged Blow O's, Calm & Hunger Meters -->
+        <div class="flex flex-wrap items-end justify-between gap-3">
+            <!-- Equipped Cart Status -->
+            <div class="ps5-glass rounded-2xl px-4 py-3 w-68">
+                <div class="flex items-center justify-between text-xs mb-1">
+                    <span id="hud-cart-name" class="font-display font-bold text-white">Last Reserve</span>
+                    <span id="hud-oil-pct" class="font-mono-tech text-amber-300">45%</span>
+                </div>
+                <div id="hud-cart-perk" class="text-[10px] font-mono-tech text-zinc-400 mb-1.5">
+                    Balanced Mist • Standard Calming Aura
+                </div>
+                <div class="w-full h-2 rounded-full bg-white/10 overflow-hidden">
+                    <div id="hud-oil-bar" class="h-full bg-amber-400 transition-all duration-150" style="width: 45%;"></div>
+                </div>
+                <div class="flex items-center justify-between text-[10px] font-mono-tech text-zinc-400 mt-1.5">
+                    <span>[Hold LMB] Smoke Hit</span>
+                    <span>[1-6] Swap</span>
+                </div>
+            </div>
+
+            <!-- Smoke-Charged Blow O's Shockwave Status -->
+            <div id="hud-oring-card" class="ps5-glass rounded-2xl px-4 py-3 w-60 text-center transition-all duration-200">
+                <div class="text-[10px] font-mono-tech uppercase tracking-widest text-zinc-400">Shockwave O-Ring (0% Oil)</div>
+                <div id="hud-oring-status" class="text-xs font-display font-bold text-zinc-400 mt-1">
+                    [SHIFT] LOCK-ON • [HOLD LMB] CHARGE
+                </div>
+                <div id="hud-oring-sub" class="text-[10px] font-mono-tech text-zinc-500 mt-0.5">
+                    Lock on a zombie [Shift], smoke, then [R]
+                </div>
+            </div>
+
+            <!-- Calm / Sanity Meter & Hunger Ration Meter -->
+            <div class="flex flex-wrap items-end gap-3">
+                <div class="ps5-glass rounded-2xl px-4 py-3 w-56">
+                    <div class="flex items-center justify-between text-xs mb-1.5">
+                        <span class="font-display font-bold text-white">Composure & Calm</span>
+                        <span id="hud-calm-pct" class="font-mono-tech text-emerald-300">100%</span>
+                    </div>
+                    <div class="w-full h-2 rounded-full bg-white/10 overflow-hidden">
+                        <div id="hud-calm-bar" class="h-full bg-emerald-400 transition-all duration-150" style="width: 100%;"></div>
+                    </div>
+                    <div class="text-[10px] font-mono-tech text-zinc-400 mt-1.5">
+                        [Arrows] Turn • [WASD] Move
+                    </div>
+                </div>
+
+                <!-- Hunger & Ration Meter -->
+                <div class="ps5-glass rounded-2xl px-4 py-3 w-64 pointer-events-auto">
+                    <div class="flex items-center justify-between text-xs mb-1.5">
+                        <span class="font-display font-bold text-white">Hunger & Rations</span>
+                        <span id="hud-hunger-pct" class="font-mono-tech text-orange-300">85%</span>
+                    </div>
+                    <div class="w-full h-2 rounded-full bg-white/10 overflow-hidden">
+                        <div id="hud-hunger-bar" class="h-full bg-orange-400 transition-all duration-150" style="width: 85%;"></div>
+                    </div>
+                    <div class="flex items-center justify-between text-[10px] font-mono-tech text-zinc-400 mt-1.5">
+                        <span id="hud-food-bag">🍖 1 Trout • ✨ 0 Gold</span>
+                        <button id="btn-hud-eat" type="button" class="text-orange-300 hover:text-white font-bold cursor-pointer">
+                            Eat [F]
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 4. CARTRIDGE WORKBENCH & STORAGE MODAL (Schedule I Hands-On Physics)  -->
+    <!-- ===================================================================== -->
+    <div id="station-modal" class="hidden fixed inset-y-4 right-4 z-50 w-full max-w-md ps5-glass rounded-3xl p-5 flex flex-col justify-between overflow-y-auto">
+        <div class="space-y-4">
+            <div class="flex items-center justify-between border-b border-white/10 pb-3">
+                <div>
+                    <div class="text-[10px] font-mono-tech uppercase tracking-widest text-amber-300">Cartridge Lab Station</div>
+                    <h2 class="text-lg font-display font-bold text-white">510 Pressing & Filling Bench</h2>
+                </div>
+                <button id="btn-close-station" type="button" class="ps5-btn px-3 py-1.5 rounded-xl text-xs font-mono-tech cursor-pointer">
+                    Close [E]
+                </button>
+            </div>
+
+            <!-- Current Supplies Strip -->
+            <div class="grid grid-cols-3 gap-2 text-center font-mono-tech text-xs">
+                <div class="p-2.5 rounded-xl bg-white/5 border border-white/10">
+                    <div class="text-zinc-400 text-[10px]">WILD HERBS</div>
+                    <div id="wb-herbs" class="text-sm font-bold text-emerald-400 mt-0.5">0 / 3</div>
+                </div>
+                <div class="p-2.5 rounded-xl bg-white/5 border border-white/10">
+                    <div class="text-zinc-400 text-[10px]">510 SHELLS</div>
+                    <div id="wb-shells" class="text-sm font-bold text-amber-300 mt-0.5">0 / 2</div>
+                </div>
+                <div class="p-2.5 rounded-xl bg-white/5 border border-white/10">
+                    <div class="text-zinc-400 text-[10px]">CERAMIC COILS</div>
+                    <div id="wb-coils" class="text-sm font-bold text-sky-300 mt-0.5">0 / 2</div>
+                </div>
+            </div>
+
+            <!-- Recipe Selection (Generated Dynamically from CONFIG.carts) -->
+            <div id="wb-recipe-section" class="space-y-2.5">
+                <div class="flex items-center justify-between">
+                    <span id="wb-recipe-header" class="text-xs font-semibold text-zinc-300">1. Select Distillate Strain</span>
+                    <button id="btn-demo-kit" type="button" class="text-[11px] font-mono-tech text-amber-300 hover:underline cursor-pointer">
+                        + Emergency Kit
+                    </button>
+                </div>
+                <div id="wb-recipe-grid" class="grid grid-cols-2 gap-2.5"></div>
+            </div>
+
+            <!-- Interactive Hands-On Physics Lab Pad (Active During Cook) -->
+            <div id="wb-physics-section" class="hidden space-y-3">
+                <div class="flex items-center justify-between text-xs">
+                    <span id="wb-step-title" class="font-display font-bold text-amber-300">Step 1/3: Swirl & Boil Resin</span>
+                    <span id="wb-step-pct" class="font-mono-tech text-white">0%</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-white/10 overflow-hidden">
+                    <div id="wb-step-bar" class="h-full bg-amber-400 transition-all duration-75" style="width: 0%;"></div>
+                </div>
+
+                <!-- Tactile Drag Pad -->
+                <div id="wb-drag-pad" class="relative h-36 rounded-2xl bg-black/60 border-2 border-dashed border-amber-400/50 flex flex-col items-center justify-center text-center p-4 cursor-grab active:cursor-grabbing">
+                    <div id="wb-pad-icon" class="text-2xl mb-1">🧪</div>
+                    <div id="wb-pad-instruction" class="text-xs font-semibold text-white">
+                        Hold Left-Click & Swirl Mouse Left/Right to Stir Flask
+                    </div>
+                    <div class="text-[10px] font-mono-tech text-zinc-400 mt-1">
+                        (You can also click & drag directly on the 3D table!)
+                    </div>
+                </div>
+
+                <!-- Finished Sealed Cart Actions -->
+                <div id="wb-done-actions" class="hidden grid grid-cols-2 gap-2.5 pt-1">
+                    <button id="btn-store-cart" type="button" class="ps5-btn py-2.5 rounded-xl text-xs font-display font-bold cursor-pointer">
+                        Store in Stash
+                    </button>
+                    <button id="btn-equip-cart" type="button" class="py-2.5 rounded-xl bg-amber-400 text-black text-xs font-display font-bold hover:bg-amber-300 transition cursor-pointer">
+                        Equip Now
+                    </button>
+                </div>
+            </div>
+
+            <!-- Stored Carts Stash (Up to 6 Carts) -->
+            <div class="space-y-2 pt-2 border-t border-white/10">
+                <div class="flex items-center justify-between text-xs">
+                    <span class="font-semibold text-zinc-300">Stored Carts Stash (Max 6)</span>
+                    <span class="font-mono-tech text-[11px] text-zinc-400">Click to Equip</span>
+                </div>
+                <div id="wb-stash-list" class="grid grid-cols-2 gap-2 max-h-40 overflow-y-auto pr-1"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 5. "THE YART GRAVEYARD" BACKPACK MODAL                                -->
+    <!-- ===================================================================== -->
+    <div id="graveyard-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75">
+        <div class="ps5-glass rounded-3xl w-full max-w-lg p-6 space-y-4">
+            <div class="flex items-center justify-between border-b border-white/10 pb-3">
+                <div>
+                    <div class="text-[10px] font-mono-tech uppercase tracking-widest text-amber-400">Rucksack Inventory</div>
+                    <h2 class="text-xl font-display font-bold text-white">🎒 THE YART GRAVEYARD</h2>
+                </div>
+                <button id="btn-close-graveyard" type="button" class="ps5-btn px-3.5 py-1.5 rounded-xl text-xs font-mono-tech cursor-pointer">
+                    Zip Close [G]
+                </button>
+            </div>
+            <p class="text-xs text-zinc-300">
+                Your rucksack full of dead, burnt, and empty 510 carts. Salvage them here to recover <span class="text-amber-300 font-semibold">Empty 510 Glass Shells (🧪)</span> and <span class="text-sky-300 font-semibold">Ceramic Coils (⚙️)</span> for crafting new carts.
+            </p>
+            <div id="graveyard-list" class="space-y-2 max-h-64 overflow-y-auto pr-1"></div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 6. PS5 CONTROL CENTER DRAWER ([Tab])                                  -->
+    <!-- ===================================================================== -->
+    <div id="control-center" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75">
+        <div class="ps5-glass rounded-3xl w-full max-w-md p-6 space-y-4">
+            <div class="flex items-center justify-between border-b border-white/10 pb-3">
+                <h2 class="text-lg font-display font-bold text-white">PS5 Control Center</h2>
+                <button id="btn-cc-resume" type="button" class="ps5-btn px-3.5 py-1.5 rounded-xl text-xs font-mono-tech cursor-pointer">
+                    Resume [Tab]
+                </button>
+            </div>
+
+            <!-- Retro Pixel Buffer Resolution Selector -->
+            <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10 space-y-2">
+                <div class="flex items-center justify-between text-xs">
+                    <span class="font-display font-bold text-white">📺 Retro Pixel Resolution</span>
+                    <span id="cc-res-label" class="font-mono-tech text-[11px] text-amber-300">360×202 (PS1/PS2)</span>
+                </div>
+                <div class="grid grid-cols-4 gap-1.5 text-[10px] font-mono-tech">
+                    <button id="res-240" type="button" class="ps5-btn py-2 rounded-xl text-center cursor-pointer">135p</button>
+                    <button id="res-360" type="button" class="ps5-btn res-btn-active py-2 rounded-xl text-center cursor-pointer">202p</button>
+                    <button id="res-480" type="button" class="ps5-btn py-2 rounded-xl text-center cursor-pointer">270p</button>
+                    <button id="res-hd" type="button" class="ps5-btn py-2 rounded-xl text-center cursor-pointer">HD</button>
+                </div>
+            </div>
+
+            <!-- Built-In Shared Soundtrack & Walkman Controls -->
+            <div class="p-3.5 rounded-2xl bg-white/5 border border-white/10 space-y-2.5">
+                <div class="flex items-center justify-between gap-2 text-xs">
+                    <span id="cc-music-label" class="font-display font-bold text-white truncate">🎵 Soundtrack: choose.peace - sleepwalker</span>
+                    <button id="btn-cc-music-mute" type="button" class="ps5-btn px-2.5 py-1 rounded-lg text-[11px] font-mono-tech shrink-0 cursor-pointer">
+                        Mute [M]
+                    </button>
+                </div>
+                <div class="flex items-center gap-3 text-[11px] font-mono-tech text-zinc-300">
+                    <span>Vol</span>
+                    <input id="cc-music-vol" type="range" min="0" max="100" value="45" class="w-full accent-white cursor-pointer">
+                    <span id="cc-music-vol-pct">45%</span>
+                </div>
+            </div>
+
+            <div class="space-y-2.5">
+                <button id="btn-cc-night1" type="button" class="w-full ps5-btn py-3 rounded-2xl text-xs font-display font-bold text-left px-4 cursor-pointer">
+                    🌙 Start Current Night Shift
+                </button>
+                <button id="btn-cc-flashlight" type="button" class="w-full ps5-btn py-3 rounded-2xl text-xs font-display font-bold text-left px-4 cursor-pointer">
+                    🔦 Toggle Flashlight [T]
+                </button>
+                <button id="btn-cc-home" type="button" class="w-full ps5-btn py-3 rounded-2xl text-xs font-display font-bold text-left px-4 cursor-pointer">
+                    🏠 Return to PS5 Home Screen
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 7. DAWN TRANSITION / FINAL VICTORY / GAME OVER OVERLAYS               -->
+    <!-- ===================================================================== -->
+    <div id="dawn-screen" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85">
+        <div class="ps5-glass rounded-3xl w-full max-w-md p-7 text-center space-y-5">
+            <div id="dawn-kicker" class="text-xs font-mono-tech uppercase tracking-widest text-emerald-400">06:00 AM • NIGHT 1 CLEARED</div>
+            <h2 id="dawn-title" class="text-3xl font-display font-bold text-white">Dawn Breaks Over Blackridge</h2>
+            <p id="dawn-desc" class="text-xs text-zinc-300 leading-relaxed">
+                The creatures retreat into the pine fog. Your herb farm has matured overnight, and a fresh cache of dead carts washed up near the porch. Prepare for Night 2!
+            </p>
+            <div class="grid grid-cols-3 gap-2 p-3 rounded-2xl bg-white/5 border border-white/10 font-mono-tech text-xs">
+                <div>
+                    <div class="text-zinc-400 text-[10px]">CARTS PRESSED</div>
+                    <div id="dawn-crafted" class="text-base font-bold text-white mt-0.5">0</div>
+                </div>
+                <div>
+                    <div class="text-zinc-400 text-[10px]">CALMED</div>
+                    <div id="dawn-pacified" class="text-base font-bold text-emerald-400 mt-0.5">0</div>
+                </div>
+                <div>
+                    <div class="text-zinc-400 text-[10px]">COMPOSURE</div>
+                    <div id="dawn-calm" class="text-base font-bold text-amber-300 mt-0.5">100%</div>
+                </div>
+            </div>
+            <button id="btn-next-day" type="button" class="w-full py-3.5 rounded-full bg-white text-black font-display font-bold text-sm hover:bg-zinc-200 transition cursor-pointer">
+                Begin Day 2 Prep →
+            </button>
+        </div>
+    </div>
+
+    <div id="victory-screen" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85">
+        <div class="ps5-glass rounded-3xl w-full max-w-md p-7 text-center space-y-5">
+            <div class="text-xs font-mono-tech uppercase tracking-widest text-emerald-400">06:00 AM • EXTRACTION CHOPPER INBOUND</div>
+            <h2 class="text-3xl font-display font-bold text-white">All 3 Nights Survived!</h2>
+            <p class="text-xs text-zinc-300 leading-relaxed">
+                You outlasted the three-night Blackridge outbreak. Search-and-rescue spotlights cut through the valley fog as the mountain pass reopens.
+            </p>
+            <div class="grid grid-cols-3 gap-2 p-3 rounded-2xl bg-white/5 border border-white/10 font-mono-tech text-xs">
+                <div>
+                    <div class="text-zinc-400 text-[10px]">CARTS PRESSED</div>
+                    <div id="win-crafted" class="text-base font-bold text-white mt-0.5">0</div>
+                </div>
+                <div>
+                    <div class="text-zinc-400 text-[10px]">CALMED</div>
+                    <div id="win-pacified" class="text-base font-bold text-emerald-400 mt-0.5">0</div>
+                </div>
+                <div>
+                    <div class="text-zinc-400 text-[10px]">COMPOSURE</div>
+                    <div id="win-calm" class="text-base font-bold text-amber-300 mt-0.5">100%</div>
+                </div>
+            </div>
+            <button id="btn-win-replay" type="button" class="w-full py-3.5 rounded-full bg-white text-black font-display font-bold text-sm hover:bg-zinc-200 transition cursor-pointer">
+                Play Again
+            </button>
+        </div>
+    </div>
+
+    <div id="gameover-screen" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90">
+        <div class="ps5-glass rounded-3xl w-full max-w-md p-7 text-center space-y-5 border-red-500/30">
+            <div class="text-xs font-mono-tech uppercase tracking-widest text-red-400">SIGNAL LOST</div>
+            <h2 class="text-3xl font-display font-bold text-white">Overwhelmed in the Dark</h2>
+            <p class="text-xs text-zinc-300 leading-relaxed">
+                Your composure hit zero in the dark. Keep your Hunger stocked with grilled trout (`[F]`), watch the front porch doorway, hold Left-Click to smoke a hit and charge a free O-Ring, and press `[R]` to blast back frontal attackers!
+            </p>
+            <button id="btn-retry" type="button" class="w-full py-3.5 rounded-full bg-white text-black font-display font-bold text-sm hover:bg-zinc-200 transition cursor-pointer">
+                Retry Shift
+            </button>
+        </div>
+    </div>
+
+        <script type="module" src="js/main.js"></script>
+</body>
+</html>
