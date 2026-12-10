@@ -1,25 +1,29 @@
-# YARTZ: Outbreak Cabin — Modular GitHub Pages + Google Sites Build
+YARTZ!
+# YARTZ: Outbreak Cabin
 
-## Folder Structure
-- `index.html` — Thin HUD, PS5 Home Menu, and modal markup
-- `css/style.css` — PS5 glassmorphism, CRT scanlines, and camera FX overlays
-- `js/config.js` — Cart strains, 3-night wave tuning, render resolutions, and camera FX
-- `js/audio.js` — Procedural Web Audio synthesizer + Personal Walkman MP3 player
-- `js/state.js` — Game state, cached HUD updates, and `localStorage` cross-stage save sync
-- `js/world.js` — Three.js low-res retro renderer, planar water reflections, cabin, pond, farm, and 510 device
-- `js/entities.js` — Pooled vapor plumes, O-rings, sparks, zombie AI, and lock-on target box
-- `js/ui.js` — Interactable registry, workbench physics, graveyard salvage, and day/night lifecycle
-- `js/main.js` — Input bindings, animation loop, and `?stage=` URL launcher
+**YARTZ: Outbreak Cabin** is a first-person retro-modern 3D survival horror game set in an isolated mountain cabin during a three-night outbreak[cite: 4]. Rendered in a low-resolution PS1/PS2 pixel buffer (`360×202` default, toggleable up to Native HD) with modern dynamic shadows, volumetric vapor plumes, and planar-reflected water, the game blends cozy daytime homesteading with tense nighttime defense[cite: 4, 8, 11].
 
-## Hosting on GitHub Pages & Embedding in Google Sites
-1. Upload the contents of this folder to your GitHub repository (so `index.html`, `css/`, and `js/` are at the repo root).
-2. In GitHub: **Settings → Pages → Deploy from a branch (`main` / `root`)**.
-3. Copy your live GitHub Pages URL (e.g. `https://ithomas481-alt.github.io/yartz-outbreak-cabin/`).
-4. In **Google Sites**, click **Insert → Embed → By URL** and paste your GitHub Pages URL!
-   - Optional direct stage links for separate Google Sites subpages (inventory saves automatically via `localStorage`):
-     - `?stage=day1`
-     - `?stage=night1`
-     - `?stage=day2`
-     - `?stage=night2`
-     - `?stage=day3`
-     - `?stage=night3`
+## Gameplay Loop
+
+### Daytime Prep (Untimed)
+* **Fish & Cook Rations:** Cast into the alpine pond using a tension-bar fishing minigame to reel in Mountain Trout and rare Golden Brook Trout, then pan-fry them in the hearth's cast-iron skillet to keep your Hunger and speed buffs stocked[cite: 4, 5].
+* **Farm & Salvage:** Water and harvest wild herbs from your outdoor planter, and unzip **The Yart Graveyard** rucksack to salvage empty 510 shells and ceramic coils[cite: 4, 7].
+* **Tactile 510 Workbench:** Press four specialized strains (*Pine Resin*, *Mountain Berry*, *Arctic Menthol*, and *Golden Solstice 2G*) through a hands-on three-step physics lab—swirling the distillate flask, depressing the syringe, and pulling the hydraulic press lever[cite: 4, 5, 11].
+
+### Night Shift Defense (Nights 1–3)
+* **Hold the Cabin:** When darkness falls, creatures advance on the front porch doorway in escalating waves[cite: 4, 5, 11].
+* **Lock-On & Shockwave O-Rings:** Lock onto incoming targets (`Shift`), inhale from your active cart (`Hold Left-Click`) to recover composure and charge vapor, and blow focused O-Ring shockwaves (`R`) to stun, slow, and banish attackers back into the fog[cite: 4, 5].
+* **Personal Walkman Deck:** Play with the built-in looping soundtrack or drag-and-drop your own local MP3, WAV, OGG, M4A, or FLAC files directly into the game window at any time[cite: 4, 10].
+
+## Controls
+* **`WASD` / `Arrow Keys`** — Move & Look[cite: 4]
+* **`E`** — Interact (Workbench, Pond Fishing, Hearth Skillet, Herb Farm)[cite: 4, 7]
+* **`Shift`** — Target Lock-On[cite: 4]
+* **`Hold Left-Click`** — Inhale / Charge O-Ring[cite: 4, 5]
+* **`R`** — Blow Focused O-Ring[cite: 4]
+* **`F`** — Eat Cooked Ration[cite: 4]
+* **`G`** — Open *The Yart Graveyard* Backpack[cite: 4]
+* **`1–6`** — Swap Equipped Carts[cite: 4]
+* **`T`** — Toggle Flashlight[cite: 4]
+* **`M` / `[` / `]`** — Walkman Mute & Track Skip[cite: 4]
+* **`Tab`** — PS5 Control Center & Pixel Resolution Settings[cite: 4]
